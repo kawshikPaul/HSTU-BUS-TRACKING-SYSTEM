@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard - Campus Bus Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-600 text-white p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">Driver Dashboard</h1>
+        <button onclick="logout()" class="bg-red-500 px-4 py-2 rounded hover:bg-red-600">Logout</button>
+    </nav>
+
+    <div class="max-w-2xl mx-auto p-6">
+
+        <h2 class="text-lg font-bold mb-3">Your Duty Roster Today</h2>
+        <div id="dutyList" class="space-y-2 mb-8"></div>
+        <div id="noDutyMsg" class="bg-white p-4 rounded-lg shadow text-center text-gray-500 mb-8 hidden">
+            No duties scheduled for you yet.
+        </div>
+
+        <div id="loadingMsg" class="text-center text-gray-500">Loading your bus information...</div>
+
+        <h2 class="text-lg font-bold mb-3 hidden" id="busSectionTitle">Your Buses</h2>
+
+        <!-- একজন driver এর একাধিক বাস থাকলে প্রতিটার জন্য আলাদা কার্ড এখানে বসবে -->
+        <div id="busListContainer" class="space-y-4"></div>
+
+        <div id="noBusMsg" class="bg-white p-6 rounded-lg shadow text-center text-gray-500 hidden">
+            No bus has been assigned to you yet. Please contact the admin.
+        </div>
+
+    </div>
+
+    <script src="/driver/dashboard.js"></script>
+</body>
+</html>

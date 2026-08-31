@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Campus Bus Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-600 text-white p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">Student Dashboard</h1>
+        <button onclick="logout()" class="bg-red-500 px-4 py-2 rounded hover:bg-red-600">Logout</button>
+    </nav>
+
+    <div class="max-w-5xl mx-auto p-6">
+
+        <h2 class="text-lg font-bold mb-4">Running Buses</h2>
+        <div id="busList" class="space-y-3 mb-4"></div>
+        <div id="noBusMsg" class="bg-white p-6 rounded-lg shadow text-center text-gray-500 hidden mb-8">
+            No buses are currently running.
+        </div>
+
+        <h2 class="text-lg font-bold mb-4">Bus Schedule</h2>
+        <div id="scheduleList" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+    </div>
+
+    <script src="/student/dashboard.js"></script>
+</body>
+</html>

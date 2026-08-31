@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Campus Bus Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-600 text-white p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">Admin Dashboard</h1>
+        <button onclick="logout()" class="bg-red-500 px-4 py-2 rounded hover:bg-red-600">Logout</button>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-6">
+
+        <!-- Tabs -->
+        <div class="flex space-x-2 mb-6 flex-wrap gap-y-2">
+            <button onclick="showTab('buses')" id="tab-buses" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded">Buses</button>
+            <button onclick="showTab('drivers')" id="tab-drivers" class="tab-btn bg-gray-300 px-4 py-2 rounded">Drivers</button>
+            <button onclick="showTab('routes')" id="tab-routes" class="tab-btn bg-gray-300 px-4 py-2 rounded">Routes</button>
+            <button onclick="showTab('stops')" id="tab-stops" class="tab-btn bg-gray-300 px-4 py-2 rounded">Stops</button>
+            <button onclick="showTab('schedules')" id="tab-schedules" class="tab-btn bg-gray-300 px-4 py-2 rounded">Schedules</button>
+            <button onclick="showTab('dutyroster')" id="tab-dutyroster" class="tab-btn bg-gray-300 px-4 py-2 rounded">Duty Roster</button>
+        </div>
+
+        <!-- ==================== BUS TAB ==================== -->
+        <div id="content-buses" class="tab-content bg-white p-6 rounded-lg shadow">
+            <!-- editingBusId খালি থাকলে "Add" মোডে আছে বোঝায়; কোনো id থাকলে সেই বাস "Edit" হচ্ছে বোঝায় -->
+            <h2 class="text-lg font-bold mb-4" id="busFormTitle">Add New Bus</h2>
+            <form id="busForm" class="grid grid-cols-2 gap-4 mb-6">
+                <input type="hidden" id="bus_edit_id" value="">
+                <input type="text" id="bus_name" placeholder="Bus Name" class="border p-2 rounded" required>
+                <select id="bus_driver" class="border p-2 rounded">
+                    <option value="">Select Driver</option>
+                </select>
+                <select id="bus_route" class="border p-2 rounded">
+                    <option value="">Select Route</option>
+                </select>
+                <button type="submit" id="busFormSubmitBtn" class="bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Add Bus</button>
+                <button type="button" id="busFormCancelBtn" onclick="cancelEditBus()" class="bg-gray-400 text-white py-2 rounded hover:bg-gray-500 hidden">Cancel Edit</button>
+            </form>
+
+            <h2 class="text-lg font-bold mb-4">Bus List</h2>
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">ID</th>
+                        <th class="border p-2">Name</th>
+                        <th class="border p-2">Driver</th>
+                        <th class="border p-2">Route</th>
+                        <th class="border p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="busTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ==================== DRIVER TAB ==================== -->
+        <div id="content-drivers" class="tab-content bg-white p-6 rounded-lg shadow hidden">
+            <h2 class="text-lg font-bold mb-4">Add New Driver</h2>
+            <form id="driverForm" class="grid grid-cols-3 gap-4 mb-6">
+                <input type="text" id="driver_name" placeholder="Name" class="border p-2 rounded" required>
+                <input type="email" id="driver_email" placeholder="Email" class="border p-2 rounded" required>
+                <input type="password" id="driver_password" placeholder="Password" class="border p-2 rounded" required>
+                <button type="submit" class="col-span-3 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Add Driver</button>
+            </form>
+
+            <h2 class="text-lg font-bold mb-4">Driver List</h2>
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Name</th>
+                        <th class="border p-2">Email</th>
+                        <th class="border p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="driverTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ==================== ROUTE TAB ==================== -->
+        <div id="content-routes" class="tab-content bg-white p-6 rounded-lg shadow hidden">
+            <h2 class="text-lg font-bold mb-4">Add New Route</h2>
+            <form id="routeForm" class="flex gap-4 mb-6">
+                <input type="text" id="route_name" placeholder="Route Name (e.g. Campus to Boromaath)" class="border p-2 rounded flex-1" required>
+                <button type="submit" class="bg-blue-600 text-white px-6 rounded hover:bg-blue-700">Add Route</button>
+            </form>
+
+            <h2 class="text-lg font-bold mb-4">Route List</h2>
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Route Name</th>
+                        <th class="border p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="routeTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ==================== STOP TAB ==================== -->
+        <div id="content-stops" class="tab-content bg-white p-6 rounded-lg shadow hidden">
+
+            <h2 class="text-lg font-bold mb-4">Add New Stop (Master List)</h2>
+            <form id="masterStopForm" class="grid grid-cols-3 gap-4 mb-6">
+                <input type="text" id="master_stop_name" placeholder="Stop Name" class="border p-2 rounded" required>
+                <input type="text" id="master_stop_lat" placeholder="Latitude" class="border p-2 rounded" required>
+                <input type="text" id="master_stop_lng" placeholder="Longitude" class="border p-2 rounded" required>
+                <button type="submit" class="col-span-3 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Add Stop to Master List</button>
+            </form>
+
+            <h2 class="text-lg font-bold mb-4">All Stops (Master List)</h2>
+            <table class="w-full border-collapse mb-8">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Name</th>
+                        <th class="border p-2">Lat</th>
+                        <th class="border p-2">Lng</th>
+                        <th class="border p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="masterStopTableBody"></tbody>
+            </table>
+
+            <hr class="my-6">
+
+            <h2 class="text-lg font-bold mb-4">Assign Stop to a Route</h2>
+            <form id="assignStopForm" class="grid grid-cols-3 gap-4 mb-6">
+                <select id="assign_route" class="border p-2 rounded" required>
+                    <option value="">Select Route</option>
+                </select>
+                <select id="assign_stop" class="border p-2 rounded" required>
+                    <option value="">Select Stop</option>
+                </select>
+                <input type="number" id="assign_order" placeholder="Order (1, 2, 3...)" class="border p-2 rounded" required>
+                <button type="submit" class="col-span-3 bg-green-600 text-white py-2 rounded hover:bg-green-700">Assign Stop to Route</button>
+            </form>
+
+            <h2 class="text-lg font-bold mb-4">View Route's Stops</h2>
+            <select id="viewStopsRoute" onchange="loadRouteStops()" class="border p-2 rounded mb-4 w-full">
+                <option value="">Select Route</option>
+            </select>
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Order</th>
+                        <th class="border p-2">Name</th>
+                        <th class="border p-2">Lat</th>
+                        <th class="border p-2">Lng</th>
+                        <th class="border p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="routeStopTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ==================== SCHEDULE TAB ==================== -->
+        <div id="content-schedules" class="tab-content bg-white p-6 rounded-lg shadow hidden">
+
+            <h2 class="text-lg font-bold mb-4">Add New Schedule</h2>
+            <form id="scheduleForm" class="grid grid-cols-3 gap-4 mb-6">
+                <select id="schedule_route" class="border p-2 rounded" required>
+                    <option value="">Select Route</option>
+                </select>
+                <input type="time" id="schedule_time" class="border p-2 rounded" required>
+                <button type="submit" class="col-span-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Add Schedule</button>
+            </form>
+
+            <h2 class="text-lg font-bold mb-4">View Route's Schedule</h2>
+            <select id="viewScheduleRoute" onchange="loadSchedules()" class="border p-2 rounded mb-4 w-full">
+                <option value="">Select Route</option>
+            </select>
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Departure Time</th>
+                        <th class="border p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ==================== DUTY ROSTER TAB ==================== -->
+        <div id="content-dutyroster" class="tab-content bg-white p-6 rounded-lg shadow hidden">
+
+            <h2 class="text-lg font-bold mb-4">Add Duty (Driver + Route + Time Range)</h2>
+            <form id="dutyForm" class="grid grid-cols-4 gap-4 mb-6">
+                <select id="duty_driver" class="border p-2 rounded" required>
+                    <option value="">Select Driver</option>
+                </select>
+                <select id="duty_route" class="border p-2 rounded" required>
+                    <option value="">Select Route</option>
+                </select>
+                <input type="time" id="duty_start" class="border p-2 rounded" required>
+                <input type="time" id="duty_end" class="border p-2 rounded" required>
+                <button type="submit" class="col-span-4 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Add Duty</button>
+            </form>
+
+            <h2 class="text-lg font-bold mb-4">View Driver's Duty Roster</h2>
+            <select id="viewDutyDriver" onchange="loadDriverDuties()" class="border p-2 rounded mb-4 w-full">
+                <option value="">Select Driver</option>
+            </select>
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Start</th>
+                        <th class="border p-2">End</th>
+                        <th class="border p-2">Route</th>
+                        <th class="border p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="dutyTableBody"></tbody>
+            </table>
+        </div>
+
+    </div>
+   <!--nevigator.geolocation.watchposition er maddhome driver er device location server e pathay-->
+   <!--FETCH +POST er maddhome server e pathay  fETCH+GET er maddhome server theke location data nEY-->
+   <!--SET INTERVAL function er maddhome 5 sec por por polling req jay-->
+    <script src="/admin/dashboard.js"></script>
+</body>
+</html>

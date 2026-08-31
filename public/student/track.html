@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Bus - Campus Bus Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        #map { height: 450px; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <nav class="bg-blue-600 text-white p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">Live Bus Tracking</h1>
+        <a href="/student/dashboard.html" class="bg-gray-700 px-4 py-2 rounded hover:bg-gray-800">Back</a>
+    </nav>
+
+    <div class="max-w-4xl mx-auto p-6">
+        <div class="bg-white p-4 rounded-lg shadow mb-4">
+            <p><span class="font-semibold">Bus:</span> <span id="busName">Loading...</span></p>
+            <p><span class="font-semibold">Status:</span> <span id="busStatus" class="text-green-600 font-bold">Running</span></p>
+            <p><span class="font-semibold">Current:</span> <span id="nearestStopInfo">Locating...</span></p>
+            <p><span class="font-semibold">ETA to Next Stop:</span> <span id="etaInfo" class="font-bold text-blue-600">-</span></p>
+            <p><span class="font-semibold">Last Updated:</span> <span id="lastUpdated">-</span></p>
+        </div>
+        <div id="map" class="rounded-lg shadow"></div>
+    </div>
+
+    <script src="/student/track.js"></script>
+    <script>
+        fetch('/api/config/maps-key')
+            .then(res => res.json())
+            .then(data => {
+                const script = document.createElement('script');
+                script.src = `https://maps.googleapis.com/maps/api/js?key=${data.apiKey}&callback=initMap`;
+                script.async = true;
+                document.body.appendChild(script);
+            });
+    </script>
+</body>
+</html>
